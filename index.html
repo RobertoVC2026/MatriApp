@@ -372,6 +372,8 @@ let gastos = [
   {f:'21 May 2026', c:'Adelanto wedding planner', m:1780}
 ];
 
+let invitados = [];
+
 const fmt  = n => n.toLocaleString('es-PE',{minimumFractionDigits:2, maximumFractionDigits:2});
 const fmt0 = n => n.toLocaleString('es-PE',{maximumFractionDigits:0});
 
@@ -575,7 +577,6 @@ recalc();
 boot();
 
 /* ===== Invitados ===== */
-let invitados = [];
 
 function renderInvitados(){
   const total = invitados.length;
