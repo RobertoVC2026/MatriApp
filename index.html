@@ -24,7 +24,7 @@
   html{-webkit-text-size-adjust:100%}
   body{
     font-family:'Archivo',sans-serif;background:var(--paper);color:var(--ink);
-    min-height:100vh;padding:20px 16px 56px;
+    min-height:100vh;padding:20px 16px 80px;
   }
   .wrap{max-width:560px;margin:0 auto}
 
@@ -123,10 +123,10 @@
 
   /* ---------- gastos ---------- */
   .gasto{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:center}
-  .del-btn{border:none;background:none;color:#C9D0CA;font-size:17px;cursor:pointer;padding:2px 5px;border-radius:5px;line-height:1;transition:color .15s,background .15s}
-  .del-btn:active{color:var(--rose);background:#FDF0F2}
   .gasto .f{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft)}
   .gasto .m{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--rose)}
+  .del-btn{border:none;background:none;color:#C9D0CA;font-size:17px;cursor:pointer;padding:2px 5px;border-radius:5px;line-height:1;transition:color .15s,background .15s}
+  .del-btn:active{color:var(--rose);background:#FDF0F2}
   .addg{display:grid;grid-template-columns:1fr 96px auto;gap:8px;margin-top:12px}
   .addg input{
     font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 9px;
@@ -153,6 +153,43 @@
 
   .note{margin-top:14px;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
   @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+  /* ---- tabs ---- */
+  .tab-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .tab-btn{flex:1;padding:12px 0 8px;border:none;background:none;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:color .15s}
+  .tab-btn.active{color:var(--green)}
+  .tab-btn .ico{font-size:20px;line-height:1}
+  .sec{display:none}.sec.on{display:block}
+  /* ---- invitados ---- */
+  .inv-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .inv-stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+  .inv-stat .n{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:20px;color:var(--ink)}
+  .inv-stat .l{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);margin-top:2px}
+  .inv-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .inv-filter{border:1.5px solid var(--line);background:none;border-radius:99px;padding:5px 13px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;color:var(--ink-soft);transition:all .15s}
+  .inv-filter.active{border-color:var(--green);background:var(--green);color:#fff}
+  .guest{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
+  .guest-name{font-weight:700;font-size:14px;line-height:1.2}
+  .guest-meta{font-size:11px;color:var(--ink-soft);margin-top:3px;font-family:'IBM Plex Mono',monospace}
+  .tipo-badge{font-size:10px;padding:3px 8px;border-radius:99px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .tipo-badge.familia{background:#E3F2EC;color:var(--green)}
+  .tipo-badge.amigo{background:#EEF0FF;color:#4A52B2}
+  .tipo-badge.trabajo{background:var(--gold-soft);color:var(--gold)}
+  .tipo-badge.otro{background:#F2F2F2;color:var(--ink-soft)}
+  .est-btn{font-size:18px;background:none;border:none;cursor:pointer;padding:2px;line-height:1}
+  .add-inv{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:14px}
+  .add-inv h3{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:10px;font-weight:600}
+  .add-inv input[type=text]{width:100%;font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:#FBFCFA;color:var(--ink);margin-bottom:10px;box-sizing:border-box}
+  .add-inv input[type=text]:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .acomp-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .acomp-row label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);cursor:pointer}
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1.5px solid var(--line);background:none;border-radius:99px;padding:5px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;color:var(--ink-soft);transition:all .15s}
+  .chip.active{border-color:var(--green);background:var(--green);color:#fff}
+  .chip.novia.active{border-color:var(--rose);background:var(--rose);color:#fff}
+  .add-btn{width:100%;border:none;background:var(--green);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:10px 14px;cursor:pointer;font-family:'Archivo',sans-serif;transition:background .15s}
+  .add-btn:active{background:#174635}
+  .export-btn{width:100%;border:none;background:var(--ink);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:11px;border-radius:8px;cursor:pointer;margin-top:14px;transition:background .15s}
+  .export-btn:active{background:#2C3B35}
 </style>
 </head>
 <body>
@@ -163,6 +200,7 @@
   <p style="font-family:'IBM Plex Mono',monospace;color:#4A5A54;font-size:13px;letter-spacing:.06em">Cargando Plan Matri&#8230;</p>
 </div>
 
+<div class="sec on" id="secPlan">
 <div class="wrap">
   <header>
     <div class="eyebrow">Control de caja del matrimonio &middot; 2026&ndash;2027</div>
@@ -243,7 +281,63 @@
   </div>
 
   <p class="note"><b>Fuente:</b> Plan Matri 2026&ndash;2027. Los aportes reales y gastos que registren aqu&#237; se sincronizan en tiempo real entre Roberto y Vanessa. &middot; <b style="color:var(--green)">Versi&#243;n Supabase &mdash; Ago 2026</b></p>
+
 </div>
+</div>
+
+<div class="sec" id="secInvitados">
+<div class="wrap">
+  <header style="margin-bottom:20px">
+    <div class="eyebrow">Invitados al matrimonio &middot; 2027</div>
+    <h1>Invitados <span class="amp">Roberto &amp; Vanessa</span></h1>
+  </header>
+  <div class="inv-stats">
+    <div class="inv-stat"><div class="n" id="iTotal">0</div><div class="l">Invitados</div></div>
+    <div class="inv-stat"><div class="n" id="iPersonas">0</div><div class="l">Personas</div></div>
+    <div class="inv-stat"><div class="n" id="iConf">0</div><div class="l">Confirm.</div></div>
+    <div class="inv-stat"><div class="n" id="iPend">0</div><div class="l">Pendient.</div></div>
+  </div>
+  <div class="inv-filters">
+    <button class="inv-filter active" data-f="todos" onclick="setInvFilter(this)">Todos</button>
+    <button class="inv-filter" data-f="novio" onclick="setInvFilter(this)">&#128141; Novio</button>
+    <button class="inv-filter" data-f="novia" onclick="setInvFilter(this)">&#128112; Novia</button>
+  </div>
+  <div class="panel">
+    <div id="invList"></div>
+  </div>
+  <div class="add-inv">
+    <h3>Agregar invitado</h3>
+    <input id="iNombre" type="text" placeholder="Nombre completo" aria-label="Nombre" onkeydown="if(event.key=='Enter')addInvitado()">
+    <div class="chip-row" id="ladoChips">
+      <button class="chip active" data-l="novio" onclick="setLado(this)">&#128141; Novio</button>
+      <button class="chip novia" data-l="novia" onclick="setLado(this)">&#128112; Novia</button>
+    </div>
+    <div class="chip-row" id="tipoChips">
+      <button class="chip active" data-t="familia" onclick="setTipo(this)">Familia</button>
+      <button class="chip" data-t="amigo" onclick="setTipo(this)">Amigo</button>
+      <button class="chip" data-t="trabajo" onclick="setTipo(this)">Trabajo</button>
+      <button class="chip" data-t="otro" onclick="setTipo(this)">Otro</button>
+    </div>
+    <div class="acomp-row">
+      <input type="checkbox" id="iAcomp" onchange="toggleAcomp()">
+      <label for="iAcomp">&#10133; Viene con acompa&ntilde;ante</label>
+    </div>
+    <input id="iAcompNombre" type="text" placeholder="Nombre del acompa&ntilde;ante (opcional)" style="display:none" aria-label="Nombre del acompanante">
+    <button class="add-btn" onclick="addInvitado()">Agregar invitado</button>
+  </div>
+  <button class="export-btn" onclick="exportWord()">&#11015; Exportar en Word</button>
+  <p class="note" style="margin-top:14px">Toca el &#237;cono de estado para alternarlo: &#9203; Pendiente &rarr; &#9989; Confirmado &rarr; &#10060; Declinado. Sincronizado con Vanessa en tiempo real.</p>
+</div>
+</div>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" id="tabPlan" onclick="switchTab('Plan')">
+    <span class="ico">&#128203;</span>Plan
+  </button>
+  <button class="tab-btn" id="tabInvitados" onclick="switchTab('Invitados')">
+    <span class="ico">&#128101;</span>Invitados
+  </button>
+</nav>
 
 <script>
 /* ====== Datos ====== */
@@ -258,7 +352,7 @@ const personas = [
       {c:'Grati Julio 2026',     proy: 13531.25, real: 13000},
       {c:'Grati Diciembre 2026', proy: 12531.25, real: 0},
       {c:'Bono Marzo 2027',      proy: 15000,    real: 0},
-      {c:'CTS 2027 (1Â°)',   proy: 9680,     real: 0},
+      {c:'CTS 2027 (1°)',   proy: 9680,     real: 0},
     ]
   },
   {
@@ -269,7 +363,7 @@ const personas = [
       {c:'Grati Julio 2026',     proy: 7218.75,  real: 0},
       {c:'Grati Diciembre 2026', proy: 3218.75,  real: 0},
       {c:'Bono Marzo 2027',      proy: 11500,    real: 0},
-      {c:'CTS 2027 (1Â°)',   proy: 5440,     real: 0},
+      {c:'CTS 2027 (1°)',   proy: 5440,     real: 0},
     ]
   }
 ];
@@ -373,7 +467,7 @@ function recalc(){
   const saldo    = aportado - gastado;
 
   document.getElementById('vAportado').textContent = 'S/ ' + fmt(aportado);
-  document.getElementById('vGastado').textContent  = 'â S/ ' + fmt(gastado);
+  document.getElementById('vGastado').textContent  = '− S/ ' + fmt(gastado);
   document.getElementById('vSaldo').textContent    = fmt(saldo);
   document.getElementById('aPct').textContent      = (aportado/totProy*100).toFixed(1) + '%';
   document.getElementById('aMeta').textContent     = 'S/ ' + fmt(totProy);
@@ -384,7 +478,7 @@ function recalc(){
   document.getElementById('lTotal').textContent    = 'Total: S/ ' + fmt0(totRealRob + totRealVan);
 }
 
-/* ====== Supabase â sincronizacion Roberto + Vanessa ====== */
+/* ====== Supabase — sincronizacion Roberto + Vanessa ====== */
 const SUPA_URL  = 'https://zlhznmbrhsctjigdtnny.supabase.co';
 const SUPA_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsaHpubWJyaHNjdGppZ2R0bm55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MzU4MjEsImV4cCI6MjEwMTExMTgyMX0.K1mSNibj94sQphi2zCXuBSIbEKyDTESmRQPtOXRd-PE';
 const DATA_KEY  = 'plan-matri-estado';
@@ -407,9 +501,11 @@ function applyState(s){
     }));
   }
   if(Array.isArray(s.gastos)) gastos = s.gastos;
+  if(Array.isArray(s.invitados)) invitados = s.invitados;
   _lastV = s.v || 0;
   renderPersonas();
   renderGastos();
+  renderInvitados();
   recalc();
 }
 
@@ -418,7 +514,8 @@ async function saveState(){
   const state = {
     v:      Date.now(),
     reals:  personas.map(p => p.items.map(i => i.real)),
-    gastos: gastos
+    gastos: gastos,
+    invitados: invitados
   };
   _lastV = state.v;
   try{
@@ -449,7 +546,7 @@ async function boot(){
     setSync('Listo &middot; primer uso', true);
   }
 
-  // Suscripcion en tiempo real â cambios del otro usuario aparecen al instante
+  // Suscripcion en tiempo real — cambios del otro usuario aparecen al instante
   _sb.channel('matri-realtime')
     .on('postgres_changes', {
       event: '*',
@@ -473,8 +570,129 @@ async function boot(){
 countdown();
 renderPersonas();
 renderGastos();
+renderInvitados();
 recalc();
 boot();
+
+/* ===== Invitados ===== */
+let invitados = [];
+
+function renderInvitados(){
+  const total = invitados.length;
+  const personas = invitados.reduce((s,g)=>s+1+(g.acomp?1:0),0);
+  const conf = invitados.filter(g=>g.estado==='confirmado').length;
+  const pend = invitados.filter(g=>g.estado==='pendiente').length;
+  document.getElementById('iTotal').textContent = total;
+  document.getElementById('iPersonas').textContent = personas;
+  document.getElementById('iConf').textContent = conf;
+  document.getElementById('iPend').textContent = pend;
+  const filt = document.querySelector('.inv-filter.active')?.dataset.f || 'todos';
+  const list = filt==='todos' ? invitados : invitados.filter(g=>g.lado===filt);
+  const ico = {confirmado:'&#9989;', pendiente:'&#9203;', declinado:'&#10060;'};
+  document.getElementById('invList').innerHTML = list.map(g=>{
+    const i = invitados.indexOf(g);
+    const acompStr = g.acomp===false ? '' : (typeof g.acomp==='string' ? ' &middot; +'+g.acomp : ' &middot; +1');
+    const ladoStr = g.lado==='novio' ? '&#128141; Novio' : '&#128112; Novia';
+    return '<div class="guest">' +
+      '<button class="est-btn" onclick="toggleEstado('+i+')" title="Cambiar estado">'+ico[g.estado]+'</button>' +
+      '<div><div class="guest-name">'+g.nombre+'</div>' +
+      '<div class="guest-meta">'+ladoStr+acompStr+'</div></div>' +
+      '<span class="tipo-badge '+g.tipo+'">'+g.tipo+'</span>' +
+      '<button class="del-btn" onclick="deleteInvitado('+i+')">&#215;</button>' +
+      '</div>';
+  }).join('') || '<p class="note" style="margin:0">Sin invitados a&uacute;n &mdash; &#161;agrega el primero!</p>';
+}
+
+function toggleAcomp(){
+  const cb = document.getElementById('iAcomp');
+  document.getElementById('iAcompNombre').style.display = cb.checked ? 'block' : 'none';
+}
+
+function addInvitado(){
+  const nombre = document.getElementById('iNombre').value.trim();
+  if(!nombre) return;
+  const lado = document.querySelector('#ladoChips .chip.active')?.dataset.l || 'novio';
+  const tipo = document.querySelector('#tipoChips .chip.active')?.dataset.t || 'familia';
+  const cb = document.getElementById('iAcomp');
+  const acompNombre = document.getElementById('iAcompNombre').value.trim();
+  const acomp = cb.checked ? (acompNombre || true) : false;
+  invitados.push({id:Date.now(), nombre, lado, tipo, estado:'pendiente', acomp});
+  document.getElementById('iNombre').value = '';
+  cb.checked = false;
+  document.getElementById('iAcompNombre').style.display = 'none';
+  document.getElementById('iAcompNombre').value = '';
+  renderInvitados();
+  saveState();
+}
+
+function deleteInvitado(i){
+  invitados.splice(i,1);
+  renderInvitados();
+  saveState();
+}
+
+function toggleEstado(i){
+  const ord = ['pendiente','confirmado','declinado'];
+  invitados[i].estado = ord[(ord.indexOf(invitados[i].estado)+1)%3];
+  renderInvitados();
+  saveState();
+}
+
+function setInvFilter(el){
+  document.querySelectorAll('.inv-filter').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderInvitados();
+}
+
+function setLado(el){
+  document.querySelectorAll('#ladoChips .chip').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setTipo(el){
+  document.querySelectorAll('#tipoChips .chip').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchTab(tab){
+  document.getElementById('secPlan').classList.toggle('on', tab==='Plan');
+  document.getElementById('secInvitados').classList.toggle('on', tab==='Invitados');
+  document.getElementById('tabPlan').classList.toggle('active', tab==='Plan');
+  document.getElementById('tabInvitados').classList.toggle('active', tab==='Invitados');
+  if(tab==='Invitados') renderInvitados();
+}
+
+function exportWord(){
+  const rows = invitados.map(g=>{
+    const acompStr = g.acomp===false ? 'No' : (typeof g.acomp==='string' ? g.acomp : '+1');
+    const est = g.estado.charAt(0).toUpperCase()+g.estado.slice(1);
+    const tipo = g.tipo.charAt(0).toUpperCase()+g.tipo.slice(1);
+    const lado = g.lado==='novio' ? 'Novio' : 'Novia';
+    return '<tr><td>'+g.nombre+'</td><td>'+lado+'</td><td>'+tipo+'</td><td>'+acompStr+'</td><td>'+est+'</td></tr>';
+  }).join('');
+  const conf = invitados.filter(g=>g.estado==='confirmado').length;
+  const pend = invitados.filter(g=>g.estado==='pendiente').length;
+  const personas = invitados.reduce((s,g)=>s+1+(g.acomp?1:0),0);
+  const doc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>'+
+    'body{font-family:Calibri,Arial,sans-serif;padding:30px}'+
+    'h1{color:#1F5C46;margin-bottom:4px}'+
+    'p{color:#4A5A54;font-size:13px;margin-bottom:20px}'+
+    'table{border-collapse:collapse;width:100%}'+
+    'th{background:#1F5C46;color:#fff;padding:8px 12px;text-align:left;font-size:12px}'+
+    'td{border:1px solid #C9D0CA;padding:7px 12px;font-size:13px}'+
+    'tr:nth-child(even)td{background:#F5F7F5}'+
+    '</style></head><body>'+
+    '<h1>Lista de Invitados &mdash; Plan Matri 2027</h1>'+
+    '<p>Total: '+invitados.length+' invitados &middot; '+personas+' personas (con acompa&ntilde;antes) &middot; Confirmados: '+conf+' &middot; Pendientes: '+pend+'</p>'+
+    '<table><thead><tr><th>Nombre</th><th>Lado</th><th>Tipo</th><th>Acompa&ntilde;ante</th><th>Estado</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table></body></html>';
+  const blob = new Blob([doc],{type:'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='invitados-plan-matri.doc'; a.click();
+  URL.revokeObjectURL(url);
+}
+
 </script>
 </body>
 </html>
