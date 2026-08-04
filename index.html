@@ -122,9 +122,11 @@
   .col-labels span:nth-child(3){width:20px}
 
   /* ---------- gastos ---------- */
-  .gasto{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:baseline}
+  .gasto{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:center}
   .gasto .f{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft)}
   .gasto .m{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--rose)}
+  .del-btn{border:none;background:none;color:#C9D0CA;font-size:17px;cursor:pointer;padding:2px 5px;border-radius:5px;line-height:1;transition:color .15s,background .15s}
+  .del-btn:active{color:var(--rose);background:#FDF0F2}
   .addg{display:grid;grid-template-columns:1fr 96px auto;gap:8px;margin-top:12px}
   .addg input{
     font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 9px;
@@ -276,7 +278,7 @@ let gastos = [
   {f:'21 May 2026', c:'Adelanto wedding planner', m:1780}
 ];
 
-const fmt  = n => n.toLocaleString('es-PE',{minimumFractionDigits:2, maximumFractionDigits:2});
+const fmt  = n => n.toLocaleString('es-PE',{minimumFractionDigits:2, maximumFractionDigits:(2});
 const fmt0 = n => n.toLocaleString('es-PE',{maximumFractionDigits:0});
 
 /* ====== Countdown ====== */
@@ -305,7 +307,7 @@ function renderPersonas(){
     div.innerHTML = `
       <div class="p-head">
         <span class="name">${p.nombre}</span>
-        <span class="tot"><b>S/ ${fmt0(totR)}</b> / S/ ${fmt0(totP)} proy.</span>
+        <span class="tot"><b>S/ ${fmt0(totR*})</b> / S/ ${fmt0(totP)} proy.</span>
       </div>
       <div class="col-labels"><span>Aporte &middot; proyecci&oacute;n</span><span>Real</span><span></span></div>
       ${p.items.map((it, ii) => `
@@ -331,12 +333,20 @@ function setReal(pi, ii, v){
 /* ====== Render gastos ====== */
 function renderGastos(){
   const cont = document.getElementById('gastosList');
-  cont.innerHTML = gastos.map(g => `
+  cont.innerHTML = gastos.map((g, idx) => `
     <div class="gasto">
       <span class="f">${g.f}</span>
       <span>${g.c}</span>
       <span class="m">&#8722; S/ ${fmt(g.m)}</span>
+      <button class="del-btn" onclick="deleteGasto(${idx})" aria-label="Eliminar gasto">&#215;</button>
     </div>`).join('') || '<p class="note" style="margin:0">Sin gastos registrados a&uacute;n.</p>';
+}
+
+function deleteGasto(i){
+  gastos.splice(i, 1);
+  renderGastos();
+  recalc();
+  saveState();
 }
 
 function addGasto(){
