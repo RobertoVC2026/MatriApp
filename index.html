@@ -191,7 +191,6 @@
   .export-btn{width:100%;border:none;background:var(--ink);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:11px;border-radius:8px;cursor:pointer;margin-top:14px;transition:background .15s}
   .export-btn:active{background:#2C3B35}
 </style>
-<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -669,45 +668,36 @@ function switchTab(tab){
 
 
 function exportExcel(){
-  const rows = invitados.map(g=>{
+  // Export to CSV (compatible with Excel)
+  const rows = [['Nombre', 'Lado', 'Tipo', 'Acompañante', 'Estado']];
+  
+  invitados.forEach(g => {
     const acompStr = g.acomp===false ? 'No' : (typeof g.acomp==='string' ? g.acomp : '+1');
     const est = g.estado.charAt(0).toUpperCase()+g.estado.slice(1);
     const tipo = g.tipo.charAt(0).toUpperCase()+g.tipo.slice(1);
     const lado = g.lado==='novio' ? 'Novio' : 'Novia';
-    return [g.nombre, lado, tipo, acompStr, est];
+    rows.push([g.nombre, lado, tipo, acompStr, est]);
   });
   
-  const header = [['Nombre', 'Lado', 'Tipo', 'Acompañante', 'Estado']];
   const conf = invitados.filter(g=>g.estado==='confirmado').length;
   const pend = invitados.filter(g=>g.estado==='pendiente').length;
   const personas = invitados.reduce((s,g)=>s+1+(g.acomp?1:0),0);
   
-  const summary = [
-    [''],
-    ['Total:', invitados.length, 'invitados'],
-    ['Personas:', personas, '(con acompañantes)'],
-    ['Confirmados:', conf],
-    ['Pendientes:', pend]
-  ];
+  rows.push(['']);
+  rows.push(['Total:', invitados.length, 'invitados']);
+  rows.push(['Personas:', personas, '(con acompañantes)']);
+  rows.push(['Confirmados:', conf]);
+  rows.push(['Pendientes:', pend]);
   
-  const ws_data = header.concat(rows).concat(summary);
-  const ws = XLSX.utils.aoa_to_sheet(ws_data);
-  
-  // Format header
-  const range = XLSX.utils.decode_range(ws['!ref']);
-  for(let C = range.s.c; C <= range.e.c; ++C){
-    const address = XLSX.utils.encode_col(C) + '1';
-    if(!ws[address]) continue;
-    ws[address].s = {font:{bold:true}, fill:{fgColor:{rgb:'1F5C46'}}};
-  }
-  
-  ws['!cols'] = [{wch:20}, {wch:12}, {wch:12}, {wch:15}, {wch:12}];
-  
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
-  XLSX.writeFile(wb, 'invitados-plan-matri.xlsx');
+  const csv = rows.map(r => r.map(cell => '"'+cell+'"').join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'invitados-plan-matri.csv';
+  a.click();
+  URL.revokeObjectURL(url);
 }
-
 function exportWord(){
   const rows = invitados.map(g=>{
     const acompStr = g.acomp===false ? 'No' : (typeof g.acomp==='string' ? g.acomp : '+1');
