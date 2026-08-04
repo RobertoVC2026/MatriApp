@@ -154,8 +154,48 @@
 </style>
 </head>
 <body>
-<div id="loading-splash" style="position:fixed;inset:0;background:#EDF0EC;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px"><div style="font-size:40px">&#128141;</div><p style="font-family:'IBM Plex Mono',monospace;color:#4A5A54;font-size:13px;letter-spacing:.06em">Cargando Plan Matri&#8230;</p></div>
-<div class="wrap"><header><div class="eyebrow">Control de caja del matrimonio &middot; 2026&ndash;2027</div><h1>Plan Matri <span class="amp">Roberto &amp; Vanessa</span></h1></header><div class="sync-bar"><div class="sync-dot" id="syncDot"></div><span id="syncStatus" style="color:var(--ink-soft)">Conectando&#8230;</span></div><div class="count"><div class="top"><span class="fecha">GRAN D&#205;A &middot; <b>05 JUN 2027</b></span></div><div class="nums"><div><div class="n" id="cDias">&#8212;</div><div class="u">d&#237;as</div></div><div><div class="n" id="cMeses">&#8212;</div><div class="u">meses aprox.</div></div><div><div class="n" id="cSem">&#8212;</div><div class="u">semanas</div></div></div><div class="timebar"><div id="timeFill" style="width:0%"></div></div><div class="foot" id="timeFoot">Calculando&#8230;</div></div><div class="voucher" aria-live="polite"><div class="v-head"><span class="t">Cuenta mancomunada</span><span class="badge">RESUMEN</span></div><div class="v-body"><div class="v-line"><span class="k">Total aportado</span><span class="m" id="vAportado">S/ 0.00</span></div><div class="v-line"><span class="k">Total gastado</span><span class="m neg" id="vGastado">&#8722; S/ 0.00</span></div></div><div class="perf"></div><div class="total"><div class="lbl">Saldo disponible</div><div class="amt"><span class="cur">      <div class="v-line"><span class="k">Total gastado</span><span class="m neg" id="vGastado">&#8722; S/ 0.00</span></div>
+
+<!-- Loading splash -->
+<div id="loading-splash" style="position:fixed;inset:0;background:#EDF0EC;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px">
+  <div style="font-size:40px">&#128141;</div>
+  <p style="font-family:'IBM Plex Mono',monospace;color:#4A5A54;font-size:13px;letter-spacing:.06em">Cargando Plan Matri&#8230;</p>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Control de caja del matrimonio &middot; 2026&ndash;2027</div>
+    <h1>Plan Matri <span class="amp">Roberto &amp; Vanessa</span></h1>
+  </header>
+
+  <!-- Sync status -->
+  <div class="sync-bar">
+    <div class="sync-dot" id="syncDot"></div>
+    <span id="syncStatus" style="color:var(--ink-soft)">Conectando&#8230;</span>
+  </div>
+
+  <!-- Countdown -->
+  <div class="count">
+    <div class="top">
+      <span class="fecha">GRAN D&#205;A &middot; <b>05 JUN 2027</b></span>
+    </div>
+    <div class="nums">
+      <div><div class="n" id="cDias">&#8212;</div><div class="u">d&#237;as</div></div>
+      <div><div class="n" id="cMeses">&#8212;</div><div class="u">meses aprox.</div></div>
+      <div><div class="n" id="cSem">&#8212;</div><div class="u">semanas</div></div>
+    </div>
+    <div class="timebar"><div id="timeFill" style="width:0%"></div></div>
+    <div class="foot" id="timeFoot">Calculando&#8230;</div>
+  </div>
+
+  <!-- Voucher saldo -->
+  <div class="voucher" aria-live="polite">
+    <div class="v-head">
+      <span class="t">Cuenta mancomunada</span>
+      <span class="badge">RESUMEN</span>
+    </div>
+    <div class="v-body">
+      <div class="v-line"><span class="k">Total aportado</span><span class="m" id="vAportado">S/ 0.00</span></div>
+      <div class="v-line"><span class="k">Total gastado</span><span class="m neg" id="vGastado">&#8722; S/ 0.00</span></div>
     </div>
     <div class="perf"></div>
     <div class="total">
