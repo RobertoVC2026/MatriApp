@@ -191,6 +191,7 @@
   .export-btn{width:100%;border:none;background:var(--ink);color:#fff;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:11px;border-radius:8px;cursor:pointer;margin-top:14px;transition:background .15s}
   .export-btn:active{background:#2C3B35}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
 </head>
 <body>
 
@@ -325,7 +326,10 @@
     <input id="iAcompNombre" type="text" placeholder="Nombre del acompa&ntilde;ante (opcional)" style="display:none" aria-label="Nombre del acompanante">
     <button class="add-btn" onclick="addInvitado()">Agregar invitado</button>
   </div>
-  <button class="export-btn" onclick="exportWord()">&#11015; Exportar en Word</button>
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="export-btn" style="flex:1" onclick="exportExcel()">&#128202; Exportar en Excel</button>
+    <button class="export-btn" style="flex:1" onclick="exportWord()">&#11015; Exportar en Word</button>
+  </div>
   <p class="note" style="margin-top:14px">Toca el &#237;cono de estado para alternarlo: &#9203; Pendiente &rarr; &#9989; Confirmado &rarr; &#10060; Declinado. Sincronizado con Vanessa en tiempo real.</p>
 </div>
 </div>
@@ -661,6 +665,47 @@ function switchTab(tab){
   document.getElementById('tabPlan').classList.toggle('active', tab==='Plan');
   document.getElementById('tabInvitados').classList.toggle('active', tab==='Invitados');
   if(tab==='Invitados') renderInvitados();
+}
+
+
+function exportExcel(){
+  const rows = invitados.map(g=>{
+    const acompStr = g.acomp===false ? 'No' : (typeof g.acomp==='string' ? g.acomp : '+1');
+    const est = g.estado.charAt(0).toUpperCase()+g.estado.slice(1);
+    const tipo = g.tipo.charAt(0).toUpperCase()+g.tipo.slice(1);
+    const lado = g.lado==='novio' ? 'Novio' : 'Novia';
+    return [g.nombre, lado, tipo, acompStr, est];
+  });
+  
+  const header = [['Nombre', 'Lado', 'Tipo', 'Acompañante', 'Estado']];
+  const conf = invitados.filter(g=>g.estado==='confirmado').length;
+  const pend = invitados.filter(g=>g.estado==='pendiente').length;
+  const personas = invitados.reduce((s,g)=>s+1+(g.acomp?1:0),0);
+  
+  const summary = [
+    [''],
+    ['Total:', invitados.length, 'invitados'],
+    ['Personas:', personas, '(con acompañantes)'],
+    ['Confirmados:', conf],
+    ['Pendientes:', pend]
+  ];
+  
+  const ws_data = header.concat(rows).concat(summary);
+  const ws = XLSX.utils.aoa_to_sheet(ws_data);
+  
+  // Format header
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for(let C = range.s.c; C <= range.e.c; ++C){
+    const address = XLSX.utils.encode_col(C) + '1';
+    if(!ws[address]) continue;
+    ws[address].s = {font:{bold:true}, fill:{fgColor:{rgb:'1F5C46'}}};
+  }
+  
+  ws['!cols'] = [{wch:20}, {wch:12}, {wch:12}, {wch:15}, {wch:12}];
+  
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Invitados');
+  XLSX.writeFile(wb, 'invitados-plan-matri.xlsx');
 }
 
 function exportWord(){
