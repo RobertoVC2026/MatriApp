@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Matri &middot; Roberto &amp; Vanessa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --paper:#EDF0EC;
+    --ink:#14231F;
+    --ink-soft:#4A5A54;
+    --green:#1F5C46;
+    --gold:#B78912;
+    --gold-soft:#F3E8CB;
+    --line:#C9D0CA;
+    --card:#FFFFFF;
+    --radius:14px;
+    --rose:#A34D5E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Archivo',sans-serif;background:var(--paper);color:var(--ink);
+    min-height:100vh;padding:20px 16px 56px;
+  }
+  .wrap{max-width:560px;margin:0 auto}
+
+  header{margin-bottom:20px}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:6px;
+  }
+  h1{
+    font-variation-settings:'wdth' 118;font-weight:850;
+    font-size:clamp(28px,7vw,38px);line-height:1.02;letter-spacing:-.01em;
+  }
+  h1 .amp{color:var(--gold);font-weight:600;font-variation-settings:'wdth' 90}
+  .sub{margin-top:8px;font-size:14px;color:var(--ink-soft)}
+
+  /* ---------- countdown ---------- */
+  .count{
+    background:var(--ink);color:#E9EDE9;border-radius:var(--radius);
+    padding:18px;margin-bottom:14px;
+  }
+  .count .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .count .fecha{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B9C3BC;letter-spacing:.06em}
+  .count .fecha b{color:var(--gold);font-weight:600}
+  .count .nums{display:flex;gap:22px}
+  .count .n{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(30px,8vw,40px);font-variant-numeric:tabular-nums;line-height:1}
+  .count .u{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#B9C3BC;margin-top:4px}
+  .timebar{height:5px;background:#2C3B35;border-radius:3px;margin-top:16px;overflow:hidden}
+  .timebar div{height:100%;background:var(--gold);border-radius:3px}
+  .count .foot{font-size:11.5px;color:#B9C3BC;margin-top:7px}
+
+  /* ---------- voucher saldo ---------- */
+  .voucher{
+    position:relative;background:var(--card);border-radius:var(--radius);
+    border:1px solid var(--line);overflow:hidden;margin-bottom:14px;
+    box-shadow:0 10px 28px rgba(20,35,31,.12);
+  }
+  .v-head{background:var(--green);color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+  .v-head .t{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  .v-head .badge{background:var(--gold);color:#fff;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;letter-spacing:.05em}
+  .v-body{padding:14px 18px 10px}
+  .v-line{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;font-size:13.5px}
+  .v-line + .v-line{border-top:1px dashed var(--line)}
+  .v-line .k{color:var(--ink-soft)}
+  .v-line .m{font-family:'IBM Plex Mono',monospace;font-weight:600;font-variant-numeric:tabular-nums}
+  .v-line .m.neg{color:var(--rose)}
+  .perf{height:0;border-top:2px dashed var(--line);position:relative}
+  .perf::before,.perf::after{
+    content:'';position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;
+    background:var(--paper);border:1px solid var(--line);
+  }
+  .perf::before{left:-11px}
+  .perf::after{right:-11px}
+  .total{padding:16px 18px;text-align:center;background:linear-gradient(180deg,#fff,var(--gold-soft))}
+  .total .lbl{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+  .total .amt{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(32px,9vw,42px);margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .total .amt .cur{font-size:.5em;color:var(--gold);vertical-align:.45em;margin-right:4px}
+
+  /* ---------- avance ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .panel h2{
+    font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:12px;
+  }
+  .avance-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .avance-top .pct{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:26px;color:var(--green);font-variant-numeric:tabular-nums}
+  .avance-top .meta{font-size:12px;color:var(--ink-soft);text-align:right;line-height:1.4}
+  .avance-top .meta b{font-family:'IBM Plex Mono',monospace;color:var(--ink)}
+  .bar{height:12px;background:#E2E7E1;border-radius:6px;overflow:hidden;display:flex}
+  .bar .rob{background:var(--green);height:100%;transition:width .4s}
+  .bar .van{background:var(--gold);height:100%;transition:width .4s}
+  .legend{display:flex;gap:16px;margin-top:9px;font-size:12px;color:var(--ink-soft)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+  .dot.g{background:var(--green)} .dot.o{background:var(--gold)}
+  .legend b{font-family:'IBM Plex Mono',monospace;color:var(--ink);font-weight:600}
+
+  /* ---------- aportes ---------- */
+  .person{margin-bottom:6px}
+  .p-head{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0 7px;border-bottom:2px solid var(--ink)}
+  .p-head .name{font-weight:800;font-size:15px;font-variation-settings:'wdth' 112}
+  .p-head .tot{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-soft)}
+  .p-head .tot b{color:var(--green);font-weight:600;font-size:14px}
+  .item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .item .c{color:var(--ink)}
+  .item .c small{display:block;color:var(--ink-soft);font-size:11px;font-family:'IBM Plex Mono',monospace}
+  .item input{
+    width:96px;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;
+    padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:#FBFCFA;
+    color:var(--ink);text-align:right;
+  }
+  .item input:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .chk{width:20px;text-align:center;font-size:14px}
+  .chk.ok{color:var(--green)} .chk.pend{color:#C9D0CA}
+  .col-labels{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:10px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);padding:8px 0 2px}
+  .col-labels span:nth-child(2){width:96px;text-align:right}
+  .col-labels span:nth-child(3){width:20px}
+
+  /* ---------- gastos ---------- */
+  .gasto{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;align-items:baseline}
+  .gasto .f{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft)}
+  .gasto .m{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--rose)}
+  .addg{display:grid;grid-template-columns:1fr 96px auto;gap:8px;margin-top:12px}
+  .addg input{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 9px;
+    border:1.5px solid var(--line);border-radius:8px;background:#FBFCFA;color:var(--ink);width:100%;
+  }
+  .addg input:focus{outline:2px solid var(--green);border-color:var(--green)}
+  .addg button{
+    border:none;background:var(--green);color:#fff;font-weight:700;font-size:13px;
+    border-radius:8px;padding:8px 14px;cursor:pointer;font-family:'Archivo';
+  }
+  .addg button:active{background:#174635}
+  .addg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- sync badge ---------- */
+  .sync-bar{
+    display:flex;align-items:center;gap:7px;font-size:11.5px;
+    font-family:'IBM Plex Mono',monospace;padding:8px 12px;
+    background:var(--card);border:1px solid var(--line);border-radius:8px;
+    margin-bottom:14px;
+  }
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:#C9D0CA;flex-shrink:0}
+  .sync-dot.ok{background:var(--green)}
+  .sync-dot.warn{background:var(--gold)}
+
+  .note{margin-top:14px;font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loading-splash" style="position:fixed;inset:0;background:#EDF0EC;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:12px"><div style="font-size:40px">&#128141;</div><p style="font-family:'IBM Plex Mono',monospace;color:#4A5A54;font-size:13px;letter-spacing:.06em">Cargando Plan Matri&#8230;</p></div>
+<div class="wrap"><header><div class="eyebrow">Control de caja del matrimonio &middot; 2026&ndash;2027</div><h1>Plan Matri <span class="amp">Roberto &amp; Vanessa</span></h1></header><div class="sync-bar"><div class="sync-dot" id="syncDot"></div><span id="syncStatus" style="color:var(--ink-soft)">Conectando&#8230;</span></div><div class="count"><div class="top"><span class="fecha">GRAN D&#205;A &middot; <b>05 JUN 2027</b></span></div><div class="nums"><div><div class="n" id="cDias">&#8212;</div><div class="u">d&#237;as</div></div><div><div class="n" id="cMeses">&#8212;</div><div class="u">meses aprox.</div></div><div><div class="n" id="cSem">&#8212;</div><div class="u">semanas</div></div></div><div class="timebar"><div id="timeFill" style="width:0%"></div></div><div class="foot" id="timeFoot">Calculando&#8230;</div></div><div class="voucher" aria-live="polite"><div class="v-head"><span class="t">Cuenta mancomunada</span><span class="badge">RESUMEN</span></div><div class="v-body"><div class="v-line"><span class="k">Total aportado</span><span class="m" id="vAportado">S/ 0.00</span></div><div class="v-line"><span class="k">Total gastado</span><span class="m neg" id="vGastado">&#8722; S/ 0.00</span></div></div><div class="perf"></div><div class="total"><div class="lbl">Saldo disponible</div><div class="amt"><span class="cur">      <div class="v-line"><span class="k">Total gastado</span><span class="m neg" id="vGastado">&#8722; S/ 0.00</span></div>
+    </div>
+    <div class="perf"></div>
+    <div class="total">
+      <div class="lbl">Saldo disponible</div>
+      <div class="amt"><span class="cur">S/</span><span id="vSaldo">0.00</span></div>
+    </div>
+  </div>
+
+  <!-- Avance -->
+  <div class="panel">
+    <h2>Avance vs proyecci&#243;n de aportes</h2>
+    <div class="avance-top">
+      <span class="pct" id="aPct">0.0%</span>
+      <span class="meta">Meta total<br><b id="aMeta">S/ 113,240.00</b></span>
+    </div>
+    <div class="bar">
+      <div class="rob" id="barRob" style="width:0%"></div>
+      <div class="van" id="barVan" style="width:0%"></div>
+    </div>
+    <div class="legend">
+      <span><span class="dot g"></span>Roberto <b id="lRob">S/ 0</b></span>
+      <span><span class="dot o"></span>Vanessa <b id="lVan">S/ 0</b></span>
+      <span style="margin-left:auto"><b id="lTotal" style="color:var(--ink)">Total: S/ 0</b></span>
+    </div>
+  </div>
+
+  <!-- Aportes detalle -->
+  <div class="panel">
+    <h2>Detalle de aportes</h2>
+    <div id="personas"></div>
+    <p class="note">&#10003; = ya ingres&#243; a la cuenta. Escribe el monto real cuando caiga cada aporte y todo se recalcula solo.</p>
+  </div>
+
+  <!-- Gastos -->
+  <div class="panel">
+    <h2>Gastos del matrimonio</h2>
+    <div id="gastosList"></div>
+    <div class="addg">
+      <input id="gConcepto" type="text" placeholder="Concepto" aria-label="Concepto del gasto">
+      <input id="gMonto" type="number" placeholder="S/" min="0" aria-label="Monto del gasto">
+      <button onclick="addGasto()">Agregar</button>
+    </div>
+  </div>
+
+  <p class="note"><b>Fuente:</b> Plan Matri 2026&ndash;2027. Los aportes reales y gastos que registren aqu&#237; se sincronizan en tiempo real entre Roberto y Vanessa. &middot; <b style="color:var(--green)">Versi&#243;n Supabase &mdash; Ago 2026</b></p>
+</div>
+
+<script>
+/* ====== Datos ====== */
+const BODA = new Date(2027, 5, 5);
+
+const personas = [
+  {
+    nombre: 'Roberto',
+    items: [
+      {c:'Ahorro actual',        proy: 0,        real: 0},
+      {c:'CTS 2026',             proy: 9680,     real: 0},
+      {c:'Grati Julio 2026',     proy: 13531.25, real: 13000},
+      {c:'Grati Diciembre 2026', proy: 12531.25, real: 0},
+      {c:'Bono Marzo 2027',      proy: 15000,    real: 0},
+      {c:'CTS 2027 (1°)',   proy: 9680,     real: 0},
+    ]
+  },
+  {
+    nombre: 'Vanessa',
+    items: [
+      {c:'Ahorro actual',        proy: 20000,    real: 20000},
+      {c:'CTS 2026',             proy: 5440,     real: 0},
+      {c:'Grati Julio 2026',     proy: 7218.75,  real: 0},
+      {c:'Grati Diciembre 2026', proy: 3218.75,  real: 0},
+      {c:'Bono Marzo 2027',      proy: 11500,    real: 0},
+      {c:'CTS 2027 (1°)',   proy: 5440,     real: 0},
+    ]
+  }
+];
+
+let gastos = [
+  {f:'21 May 2026', c:'Adelanto wedding planner', m:1780}
+];
+
+const fmt  = n => n.toLocaleString('es-PE',{minimumFractionDigits:2, maximumFractionDigits:2});
+const fmt0 = n => n.toLocaleString('es-PE',{maximumFractionDigits:0});
+
+/* ====== Countdown ====== */
+function countdown(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dias = Math.max(0, Math.round((BODA - hoy)/86400000));
+  document.getElementById('cDias').textContent  = dias;
+  document.getElementById('cMeses').textContent = (dias/30).toFixed(1);
+  document.getElementById('cSem').textContent   = Math.floor(dias/7);
+  const inicio = new Date(2026, 3, 1);
+  const pct = Math.min(100, Math.max(0, (hoy - inicio)/(BODA - inicio)*100));
+  document.getElementById('timeFill').style.width = pct.toFixed(1) + '%';
+  document.getElementById('timeFoot').textContent =
+    'Ha pasado el ' + pct.toFixed(0) + '% del camino desde el 01 de abril 2026';
+}
+
+/* ====== Render aportes ====== */
+function renderPersonas(){
+  const cont = document.getElementById('personas');
+  cont.innerHTML = '';
+  personas.forEach((p, pi) => {
+    const totP = p.items.reduce((s,i)=>s+i.proy,0);
+    const totR = p.items.reduce((s,i)=>s+i.real,0);
+    const div = document.createElement('div');
+    div.className = 'person';
+    div.innerHTML = `
+      <div class="p-head">
+        <span class="name">${p.nombre}</span>
+        <span class="tot"><b>S/ ${fmt0(totR)}</b> / S/ ${fmt0(totP)} proy.</span>
+      </div>
+      <div class="col-labels"><span>Aporte &middot; proyecci&oacute;n</span><span>Real</span><span></span></div>
+      ${p.items.map((it, ii) => `
+        <div class="item">
+          <span class="c">${it.c}<small>proy. S/ ${fmt(it.proy)}</small></span>
+          <input type="number" min="0" step="10" value="${it.real || ''}" placeholder="0"
+                 aria-label="Monto real de ${it.c} de ${p.nombre}"
+                 onchange="setReal(${pi},${ii},this.value)">
+          <span class="chk ${it.real>0?'ok':'pend'}">${it.real>0?'&#10003;':'&#9675;'}</span>
+        </div>`).join('')}
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function setReal(pi, ii, v){
+  personas[pi].items[ii].real = Math.max(0, +v || 0);
+  renderPersonas();
+  recalc();
+  saveState();
+}
+
+/* ====== Render gastos ====== */
+function renderGastos(){
+  const cont = document.getElementById('gastosList');
+  cont.innerHTML = gastos.map(g => `
+    <div class="gasto">
+      <span class="f">${g.f}</span>
+      <span>${g.c}</span>
+      <span class="m">&#8722; S/ ${fmt(g.m)}</span>
+    </div>`).join('') || '<p class="note" style="margin:0">Sin gastos registrados a&uacute;n.</p>';
+}
+
+function addGasto(){
+  const c = document.getElementById('gConcepto').value.trim();
+  const m = +document.getElementById('gMonto').value;
+  if(!c || !(m>0)) return;
+  const hoy = new Date();
+  const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
+  gastos.push({f: hoy.getDate()+' '+meses[hoy.getMonth()]+' '+hoy.getFullYear(), c, m});
+  document.getElementById('gConcepto').value = '';
+  document.getElementById('gMonto').value = '';
+  renderGastos();
+  recalc();
+  saveState();
+}
+
+/* ====== Totales ====== */
+function recalc(){
+  const totRealRob = personas[0].items.reduce((s,i)=>s+i.real,0);
+  const totRealVan = personas[1].items.reduce((s,i)=>s+i.real,0);
+  const totProy = personas.reduce((s,p)=>s+p.items.reduce((x,i)=>x+i.proy,0),0);
+  const aportado = totRealRob + totRealVan;
+  const gastado  = gastos.reduce((s,g)=>s+g.m,0);
+  const saldo    = aportado - gastado;
+
+  document.getElementById('vAportado').textContent = 'S/ ' + fmt(aportado);
+  document.getElementById('vGastado').textContent  = '− S/ ' + fmt(gastado);
+  document.getElementById('vSaldo').textContent    = fmt(saldo);
+  document.getElementById('aPct').textContent      = (aportado/totProy*100).toFixed(1) + '%';
+  document.getElementById('aMeta').textContent     = 'S/ ' + fmt(totProy);
+  document.getElementById('barRob').style.width    = (totRealRob/totProy*100) + '%';
+  document.getElementById('barVan').style.width    = (totRealVan/totProy*100) + '%';
+  document.getElementById('lRob').textContent      = 'S/ ' + fmt0(totRealRob);
+  document.getElementById('lVan').textContent      = 'S/ ' + fmt0(totRealVan);
+  document.getElementById('lTotal').textContent    = 'Total: S/ ' + fmt0(totRealRob + totRealVan);
+}
+
+/* ====== Supabase — sincronizacion Roberto + Vanessa ====== */
+const SUPA_URL  = 'https://zlhznmbrhsctjigdtnny.supabase.co';
+const SUPA_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsaHpubWJyaHNjdGppZ2R0bm55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MzU4MjEsImV4cCI6MjEwMTExMTgyMX0.K1mSNibj94sQphi2zCXuBSIbEKyDTESmRQPtOXRd-PE';
+const DATA_KEY  = 'plan-matri-estado';
+
+let _sb    = null;
+let _lastV = 0;
+
+function setSync(msg, ok){
+  document.getElementById('syncStatus').innerHTML = msg;
+  document.getElementById('syncStatus').style.color = ok ? 'var(--green)' : 'var(--gold)';
+  const dot = document.getElementById('syncDot');
+  dot.className = 'sync-dot ' + (ok ? 'ok' : 'warn');
+}
+
+function applyState(s){
+  if(Array.isArray(s.reals)){
+    s.reals.forEach((arr, pi) => (arr||[]).forEach((v, ii) => {
+      if(personas[pi] && personas[pi].items[ii])
+        personas[pi].items[ii].real = Math.max(0, +v || 0);
+    }));
+  }
+  if(Array.isArray(s.gastos)) gastos = s.gastos;
+  _lastV = s.v || 0;
+  renderPersonas();
+  renderGastos();
+  recalc();
+}
+
+async function saveState(){
+  if(!_sb) return;
+  const state = {
+    v:      Date.now(),
+    reals:  personas.map(p => p.items.map(i => i.real)),
+    gastos: gastos
+  };
+  _lastV = state.v;
+  try{
+    await _sb.from('app_data').upsert({
+      key:        DATA_KEY,
+      value:      state,
+      updated_at: new Date().toISOString()
+    });
+    setSync('Guardado &#10003; &middot; visible para ambos', true);
+  }catch(e){
+    setSync('Error al guardar &mdash; reintenta', false);
+  }
+}
+
+async function boot(){
+  _sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+  // Carga inicial
+  try{
+    const { data } = await _sb.from('app_data').select('value').eq('key', DATA_KEY).single();
+    if(data && data.value){
+      applyState(data.value);
+      setSync('Cargado &#10003; &middot; datos actualizados', true);
+    } else {
+      setSync('Listo &middot; sin datos guardados a&uacute;n', true);
+    }
+  }catch(e){
+    setSync('Listo &middot; primer uso', true);
+  }
+
+  // Suscripcion en tiempo real — cambios del otro usuario aparecen al instante
+  _sb.channel('matri-realtime')
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table:  'app_data',
+      filter: `key=eq.${DATA_KEY}`
+    }, payload => {
+      const s = payload.new && payload.new.value;
+      if(s && s.v > _lastV){
+        applyState(s);
+        setSync('&#128260; Actualizado en tiempo real', true);
+      }
+    })
+    .subscribe();
+
+  // Ocultar splash
+  document.getElementById('loading-splash').style.display = 'none';
+}
+
+/* ====== Arranque ====== */
+countdown();
+renderPersonas();
+renderGastos();
+recalc();
+boot();
+</script>
+</body>
+</html>
