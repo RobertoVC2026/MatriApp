@@ -127,6 +127,11 @@
   .gasto .m{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--rose)}
   .del-btn{border:none;background:none;color:#C9D0CA;font-size:17px;cursor:pointer;padding:2px 5px;border-radius:5px;line-height:1;transition:color .15s,background .15s}
   .del-btn:active{color:var(--rose);background:#FDF0F2}
+  .edit-btn{border:none;background:none;color:#C9D0CA;font-size:15px;cursor:pointer;padding:2px 5px;border-radius:5px;line-height:1;transition:color .15s,background .15s}
+  .edit-btn:active{color:var(--green);background:#E3F2EC}
+  .add-inv.editing{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+  .cancel-edit-btn{width:100%;border:1.5px solid var(--line);background:none;color:var(--ink-soft);font-weight:600;font-size:12px;border-radius:8px;padding:8px 14px;cursor:pointer;font-family:'Archivo',sans-serif;margin-top:8px}
+  .cancel-edit-btn:active{background:#F2F2F2}
   .addg{display:grid;grid-template-columns:1fr 96px auto;gap:8px;margin-top:12px}
   .addg input{
     font-family:'IBM Plex Mono',monospace;font-size:13px;padding:8px 9px;
@@ -167,7 +172,7 @@
   .inv-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   .inv-filter{border:1.5px solid var(--line);background:none;border-radius:99px;padding:5px 13px;font-family:'IBM Plex Mono',monospace;font-size:11px;cursor:pointer;color:var(--ink-soft);transition:all .15s}
   .inv-filter.active{border-color:var(--green);background:var(--green);color:#fff}
-  .guest{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
+  .guest{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
   .guest-name{font-weight:700;font-size:14px;line-height:1.2}
   .guest-meta{font-size:11px;color:var(--ink-soft);margin-top:3px;font-family:'IBM Plex Mono',monospace}
   .tipo-badge{font-size:10px;padding:3px 8px;border-radius:99px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
@@ -602,7 +607,8 @@ function renderInvitados(){
       '<div><div class="guest-name">'+g.nombre+'</div>' +
       '<div class="guest-meta">'+ladoStr+acompStr+'</div></div>' +
       '<span class="tipo-badge '+g.tipo+'">'+g.tipo+'</span>' +
-      '<button class="del-btn" onclick="deleteInvitado('+i+')">&#215;</button>' +
+      '<button class="edit-btn" onclick="editInvitado('+i+')" title="Editar invitado">&#9998;</button>' +
+      '<button class="del-btn" onclick="deleteInvitado('+i+')" title="Eliminar invitado">&#215;</button>' +
       '</div>';
   }).join('') || '<p class="note" style="margin:0">Sin invitados a&uacute;n &mdash; &#161;agrega el primero!</p>';
 }
@@ -612,6 +618,8 @@ function toggleAcomp(){
   document.getElementById('iAcompNombre').style.display = cb.checked ? 'block' : 'none';
 }
 
+let editingIndex = -1;
+
 function addInvitado(){
   const nombre = document.getElementById('iNombre').value.trim();
   if(!nombre) return;
@@ -620,16 +628,78 @@ function addInvitado(){
   const cb = document.getElementById('iAcomp');
   const acompNombre = document.getElementById('iAcompNombre').value.trim();
   const acomp = cb.checked ? (acompNombre || true) : false;
-  invitados.push({id:Date.now(), nombre, lado, tipo, estado:'pendiente', acomp});
-  document.getElementById('iNombre').value = '';
-  cb.checked = false;
-  document.getElementById('iAcompNombre').style.display = 'none';
-  document.getElementById('iAcompNombre').value = '';
+
+  if(editingIndex >= 0){
+    const prev = invitados[editingIndex];
+    invitados[editingIndex] = {id:prev.id, nombre, lado, tipo, estado:prev.estado, acomp};
+  } else {
+    invitados.push({id:Date.now(), nombre, lado, tipo, estado:'pendiente', acomp});
+  }
+
+  resetInvForm();
   renderInvitados();
   saveState();
 }
 
+function editInvitado(i){
+  const g = invitados[i];
+  if(!g) return;
+  editingIndex = i;
+
+  document.getElementById('iNombre').value = g.nombre;
+  setLado(document.querySelector('#ladoChips .chip[data-l="'+g.lado+'"]'));
+  setTipo(document.querySelector('#tipoChips .chip[data-t="'+g.tipo+'"]'));
+
+  const cb = document.getElementById('iAcomp');
+  const acompInput = document.getElementById('iAcompNombre');
+  const tieneAcomp = g.acomp !== false;
+  cb.checked = tieneAcomp;
+  acompInput.style.display = tieneAcomp ? 'block' : 'none';
+  acompInput.value = typeof g.acomp === 'string' ? g.acomp : '';
+
+  document.querySelector('.add-inv h3').textContent = 'Editando invitado';
+  document.querySelector('.add-inv').classList.add('editing');
+  const addBtn = document.querySelector('.add-inv .add-btn');
+  addBtn.textContent = 'Guardar cambios';
+
+  let cancelBtn = document.getElementById('cancelEditBtn');
+  if(!cancelBtn){
+    cancelBtn = document.createElement('button');
+    cancelBtn.id = 'cancelEditBtn';
+    cancelBtn.className = 'cancel-edit-btn';
+    cancelBtn.textContent = 'Cancelar edición';
+    cancelBtn.onclick = cancelEditInvitado;
+    addBtn.insertAdjacentElement('afterend', cancelBtn);
+  }
+
+  document.querySelector('.add-inv').scrollIntoView({behavior:'smooth', block:'center'});
+  document.getElementById('iNombre').focus();
+}
+
+function cancelEditInvitado(){
+  resetInvForm();
+}
+
+function resetInvForm(){
+  editingIndex = -1;
+  document.getElementById('iNombre').value = '';
+  const cb = document.getElementById('iAcomp');
+  cb.checked = false;
+  document.getElementById('iAcompNombre').style.display = 'none';
+  document.getElementById('iAcompNombre').value = '';
+  setLado(document.querySelector('#ladoChips .chip[data-l="novio"]'));
+  setTipo(document.querySelector('#tipoChips .chip[data-t="familia"]'));
+
+  document.querySelector('.add-inv h3').textContent = 'Agregar invitado';
+  document.querySelector('.add-inv').classList.remove('editing');
+  document.querySelector('.add-inv .add-btn').textContent = 'Agregar invitado';
+
+  const cancelBtn = document.getElementById('cancelEditBtn');
+  if(cancelBtn) cancelBtn.remove();
+}
+
 function deleteInvitado(i){
+  if(editingIndex === i) resetInvForm();
   invitados.splice(i,1);
   renderInvitados();
   saveState();
