@@ -587,16 +587,22 @@ boot();
 /* ===== Invitados ===== */
 
 function renderInvitados(){
-  const total = invitados.length;
-  const personas = invitados.reduce((s,g)=>s+1+(g.acomp?1:0),0);
-  const conf = invitados.filter(g=>g.estado==='confirmado').length;
-  const pend = invitados.filter(g=>g.estado==='pendiente').length;
+  const filt = document.querySelector('.inv-filter.active')?.dataset.f || 'todos';
+  const list = filt==='todos' ? invitados : invitados.filter(g=>g.lado===filt);
+
+  const total = list.length;
+  const personas = list.reduce((s,g)=>s+1+(g.acomp?1:0),0);
+  const conf = list.filter(g=>g.estado==='confirmado').length;
+  const pend = list.filter(g=>g.estado==='pendiente').length;
   document.getElementById('iTotal').textContent = total;
   document.getElementById('iPersonas').textContent = personas;
   document.getElementById('iConf').textContent = conf;
   document.getElementById('iPend').textContent = pend;
-  const filt = document.querySelector('.inv-filter.active')?.dataset.f || 'todos';
-  const list = filt==='todos' ? invitados : invitados.filter(g=>g.lado===filt);
+
+  const statLabels = document.querySelectorAll('.inv-stat .l');
+  const sufijo = filt==='todos' ? '' : (filt==='novio' ? ' 💙' : ' 💗');
+  if(statLabels[0]) statLabels[0].textContent = 'Invitados' + sufijo;
+  if(statLabels[1]) statLabels[1].textContent = 'Personas' + sufijo;
   const ico = {confirmado:'&#9989;', pendiente:'&#9203;', declinado:'&#10060;'};
   document.getElementById('invList').innerHTML = list.map(g=>{
     const i = invitados.indexOf(g);
