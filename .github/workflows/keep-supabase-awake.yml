@@ -2,18 +2,28 @@ name: Keep Supabase Awake
 
 on:
   schedule:
-    # Todos los dias a las 08:17 UTC (hora fuera de pico, para evitar que un retraso de GitHub salte la ventana de 7 dias de Supabase)    - cron: '0 8 */3 * *'
-    - cron: '17 8 * * *'
+    # Dos pings diarios, en horas distintas en cada repo, para no depender de una sola ejecucion
+    - cron: '37 2 * * *'
+    - cron: '7 14 * * *'
+  workflow_dispatch: # permite correrlo a mano desde la pestana Actions
+
 jobs:
   ping:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: https://zlhznmbrhsctjigdtnny.supabase.co
+      SUPABASE_ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsaHpubWJyaHNjdGppZ2R0bm55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MzU4MjEsImV4cCI6MjEwMTExMTgyMX0.K1mSNibj94sQphi2zCXuBSIbEKyDTESmRQPtOXRd-PE
     steps:
-      - name: Ping Supabase REST API
+      - name: Consulta real a la base de datos
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsaHpubWJyaHNjdGppZ2R0bm55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1MzU4MjEsImV4cCI6MjEwMTExMTgyMX0.K1mSNibj94sQphi2zCXuBSIbEKyDTESmRQPtOXRd-PE" \
-            "https://zlhznmbrhsctjigdtnny.supabase.co/rest/v1/app_data?select=key&limit=1")
+          STATUS=$(curl -s -o body.json -w "%{http_code}" --retry 3 --retry-delay 20 \
+            -H "apikey: $SUPABASE_ANON" \
+            -H "Authorization: Bearer $SUPABASE_ANON" \
+            -H "Prefer: count=exact" \
+            "$SUPABASE_URL/rest/v1/app_data?select=key&limit=5")
           echo "Supabase respondio con status: $STATUS"
-          if [ "$STATUS" -ge 500 ]; then
-            echo "::warning::Supabase respondio con error $STATUS - revisar si el proyecto esta pausado en supabase.com/dashboard"
+          head -c 300 body.json; echo
+          if [ "$STATUS" != "200" ] && [ "$STATUS" != "206" ]; then
+            echo "::error::Supabase respondio $STATUS. Revisa si el proyecto esta pausado: https://supabase.com/dashboard/project/zlhznmbrhsctjigdtnny"
+            exit 1
           fi
